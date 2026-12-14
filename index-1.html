@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DigiBoard – Papan Pengumuman Digital</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#1b2333;--mu:#667085;--pr:#2f5bea;--pr2:#e8eefe;--bd:#e3e8f2;--dn:#d92d20;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1420;--card:#192030;--tx:#e8ecf5;--mu:#98a2b8;--pr:#7b9bff;--pr2:#232d4a;--bd:#2a3350;--dn:#ff7b72}}
+:root[data-theme="dark"]{--bg:#0f1420;--card:#192030;--tx:#e8ecf5;--mu:#98a2b8;--pr:#7b9bff;--pr2:#232d4a;--bd:#2a3350;--dn:#ff7b72}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--pr);color:#fff;padding:14px 16px 0;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) header{background:#22305e}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:20px;margin:0}h1 small{display:block;font-size:12px;font-weight:400;opacity:.85}
+.adm{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:20px;padding:6px 12px;font-size:13px}
+nav{display:flex;gap:4px;overflow-x:auto;margin:10px -16px 0;padding:0 12px}
+nav button{flex:none;background:none;border:0;color:#fff;opacity:.75;padding:10px 12px;font-size:14px;border-bottom:3px solid transparent}
+nav button.on{opacity:1;border-color:#fff;font-weight:600}
+main{max-width:720px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 4px;font-size:16px}.card p{margin:4px 0;white-space:pre-wrap}
+.meta{font-size:12px;color:var(--mu)}
+.tag{display:inline-block;background:var(--pr2);color:var(--pr);font-size:11px;font-weight:600;border-radius:10px;padding:2px 8px;margin-right:6px}
+h2{font-size:17px;margin:18px 0 10px}
+.hero{background:linear-gradient(135deg,var(--pr),#6a8cff);color:#fff;border-radius:16px;padding:18px;margin-bottom:14px}
+.hero h2{margin:0 0 4px;color:#fff}.hero p{margin:0;opacity:.9}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid button{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px 4px;color:var(--tx);font-size:13px}
+.grid span{display:block;font-size:24px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font:inherit;margin:4px 0 10px}
+.btn{background:var(--pr);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:600}
+.del{background:none;border:0;color:var(--dn);font-size:13px;padding:4px 0}
+.gsub{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
+.gsub button{flex:none;background:var(--card);border:1px solid var(--bd);border-radius:20px;color:var(--tx);padding:8px 14px;font-size:13px}
+.gsub button.on{background:var(--pr);border-color:var(--pr);color:#fff;font-weight:600}
+.gview{text-align:center}.gview img{width:100%;max-height:420px;object-fit:cover;border-radius:10px;display:block;margin-bottom:10px;background:var(--pr2)}
+.gview .em{font-size:64px;padding:40px 0;background:var(--pr2);border-radius:10px;margin-bottom:10px}
+.empty{text-align:center;color:var(--mu);padding:30px 0}
+.row{display:flex;gap:10px;align-items:flex-start}.dt{flex:none;background:var(--pr2);color:var(--pr);border-radius:10px;padding:6px 10px;text-align:center;font-weight:700;line-height:1.2}.dt small{display:block;font-size:11px;font-weight:500}
+footer{text-align:center;color:var(--mu);font-size:12px;padding:10px 16px 24px}
+.lang{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:20px;padding:6px 12px;font-size:13px}.btns{display:flex;gap:6px}
+</style>
+</head>
+<body>
+<header>
+<div class="top"><h1>📋 DigiBoard<small id="sub"></small></h1><div class="btns"><button class="lang" id="langBtn"></button><button class="adm" id="admBtn"></button></div></div>
+<nav id="nav"></nav>
+</header>
+<main id="app"></main>
+<footer id="foot"></footer>
+<script>
+var KEY="digiboard-v3",admin=false,tab="beranda",q="",LANG="id",gsel=null;
+try{LANG=localStorage.getItem("digiboard-lang")||"id"}catch(e){}
+var I18N={
+id:{sub:"Papan Pengumuman Digital Sekolah",foot:"DigiBoard · Data tersimpan di perangkat ini (tanpa database)",adm:"🔒 Admin",out:"🔓 Keluar Admin",beranda:"Beranda",pengumuman:"Pengumuman",jadwal:"Jadwal",agenda:"Agenda",info:"Informasi",galeri:"Galeri",kontak:"Kontak",welcome:"Selamat datang di portal👋",welcomeP:"Informasi sekolah terbaru, kapan saja dan di mana saja.",near:"Kegiatan terdekat",menu:"Menu",latest:"Pengumuman terbaru",search:"🔍 Cari pengumuman...",nonews:"Tidak ada pengumuman.",empty:"Belum ada data.",add:"➕ Tambah data",save:"Simpan",del:"🗑 Hapus",admOn:"Mode Admin aktif. Anda dapat menambah dan menghapus data.",reset:"Reset data contoh",pin:"PIN admin",go:"Masuk",bad:"PIN salah.",req:"Judul wajib diisi.",c_Umum:"Umum",c_Akademik:"Akademik",c_Lomba:"Lomba",c_Penting:"Penting",l_judul:"Judul",l_kategori:"Kategori",l_tanggal:"Tanggal",l_isi:"Isi pengumuman",l_kegiatan:"Nama kegiatan",l_waktu:"Waktu",l_tempat:"Tempat",l_agenda:"Nama agenda",l_ket:"Keterangan",l_isiinfo:"Isi informasi",l_gjudul:"Judul kegiatan",l_emoji:"Emoji ikon (mis. 🏆)",l_img:"Nama file gambar (mis. futsal.jpg)",l_judul_en:"Judul (English, opsional)",l_isi_en:"Isi (English, opsional)",langBtn:"🌐 EN",loc:"id-ID"},
+en:{sub:"School Digital Notice Board",foot:"DigiBoard · Data is stored on this device (no database)",adm:"🔒 Admin",out:"🔓 Exit Admin",beranda:"Home",pengumuman:"Notices",jadwal:"Schedule",agenda:"Agenda",info:"News",galeri:"Gallery",kontak:"Contact",welcome:"Welcome 👋",welcomeP:"Latest school information, anytime and anywhere.",near:"Next event",menu:"Menu",latest:"Latest notices",search:"🔍 Search notices...",nonews:"No notices found.",empty:"No data yet.",add:"➕ Add data",save:"Save",del:"🗑 Delete",admOn:"Admin mode is on. You can add and delete data.",reset:"Reset sample data",pin:"Admin PIN (example: 1234)",go:"Enter",bad:"Wrong PIN.",req:"Title is required.",c_Umum:"General",c_Akademik:"Academic",c_Lomba:"Competition",c_Penting:"Important",l_judul:"Title",l_kategori:"Category",l_tanggal:"Date",l_isi:"Notice content",l_kegiatan:"Activity name",l_waktu:"Time",l_tempat:"Place",l_agenda:"Agenda name",l_ket:"Description",l_isiinfo:"News content",l_gjudul:"Activity title",l_emoji:"Icon emoji (e.g. 🏆)",l_img:"Image file name (e.g. futsal.jpg)",l_judul_en:"Title (English, optional)",l_isi_en:"Content (English, optional)",langBtn:"🌐 ID",loc:"en-US"}};
+function t(k){return(I18N[LANG]&&I18N[LANG][k])||I18N.id[k]||k}
+function L(x,k){return LANG=="en"&&x[k+"_en"]?x[k+"_en"]:x[k]}
+function cat(v){var s=t("c_"+v);return s=="c_"+v?v:s}
+var today=new Date().toISOString().slice(0,10);
+function d(n){var x=new Date();x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)}
+var SEED={
+pengumuman:[{id:1,judul:"Ujian Tengah Semester Dimulai",judul_en:"Mid-Term Exams Begin",isi:"UTS dilaksanakan mulai minggu depan. Siswa diharapkan hadir 15 menit sebelum bel dan membawa kartu ujian.",isi_en:"Mid-term exams start next week. Students should arrive 15 minutes before the bell and bring their exam card.",tanggal:d(-1),kategori:"Akademik"},{id:2,judul:"Pendaftaran Lomba Cerdas Cermat",judul_en:"Quiz Competition Registration",isi:"Terbuka untuk kelas VII–IX. Daftar ke wali kelas paling lambat akhir pekan ini.",isi_en:"Open to grades 7–9. Register with your homeroom teacher by the end of this week.",tanggal:d(-2),kategori:"Lomba"},{id:3,judul:"Kerja Bakti Lingkungan Sekolah",judul_en:"School Clean-Up Day",isi:"Seluruh warga sekolah diminta membawa alat kebersihan masing-masing.",isi_en:"Everyone is asked to bring their own cleaning tools.",tanggal:d(-3),kategori:"Umum"}],
+jadwal:[{id:1,judul:"Upacara Bendera",judul_en:"Flag Ceremony",tanggal:d(1),waktu:"07:00",tempat:"Lapangan Sekolah",tempat_en:"School Field"},{id:2,judul:"Latihan Ekstrakurikuler Pramuka",judul_en:"Scout Club Practice",tanggal:d(3),waktu:"14:00",tempat:"Aula",tempat_en:"Hall"},{id:3,judul:"Rapat Guru",judul_en:"Teachers' Meeting",tanggal:d(4),waktu:"13:00",tempat:"Ruang Guru",tempat_en:"Teachers' Room"}],
+agenda:[{id:1,judul:"Pentas Seni Sekolah",judul_en:"School Arts Festival",tanggal:d(14),isi:"Penampilan musik, tari, dan teater dari seluruh kelas.",isi_en:"Music, dance, and theater performances from all classes."},{id:2,judul:"Pembagian Rapor",judul_en:"Report Card Day",tanggal:d(30),isi:"Orang tua/wali diharapkan hadir sesuai jadwal kelas.",isi_en:"Parents/guardians are expected to attend according to the class schedule."}],
+info:[{id:1,judul:"Perpustakaan Buka Lebih Lama",judul_en:"Library Opens Longer",isi:"Mulai bulan ini perpustakaan buka sampai pukul 16.00.",isi_en:"From this month the library is open until 4 PM.",tanggal:d(-4)},{id:2,judul:"Siswa Berprestasi Bulan Ini",judul_en:"Top Students This Month",isi:"Selamat kepada para juara olimpiade sains tingkat kecamatan!",isi_en:"Congratulations to the district science olympiad winners!",tanggal:d(-6)}],
+galeri:[{id:1,judul:"Upacara Hari Senin",judul_en:"Monday Ceremony",emoji:"🇮🇩",img:"upacara bendera.jpeg"},{id:2,judul:"Pertandingan Futsal",judul_en:"Futsal Match",emoji:"⚽",img:"futsal.jpeg"},{id:3,judul:"Pentas Seni",judul_en:"Arts Festival",emoji:"🎭",img:"pentas seni.jpeg"}],
+kontak:{nama:"SMK NEGRI 1 SUMBERASIH",alamat:"Jl. Brawijaya No. 78, parus,Desa Lemahkembar, Kec Sumberasih, Kab Probolinggo, Jawa Timur 67251",alamat_en:"Jl. Brawijaya No. 78, Parus, Lemahkembar Village, Sumberasih District, Probolinggo Regency, East Java 67251",telp:"(0335435952)",email:"smkn.sumberasih@gamil.com",jam:"Senin–Jumat, 07.00–15.00",jam_en:"Monday–Friday, 7 AM–3 PM"}};
+var DB;
+try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){DB=null}
+if(!DB)DB=JSON.parse(JSON.stringify(SEED));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function fd(s){if(!s)return"";var x=new Date(s+"T00:00");return isNaN(x)?s:x.toLocaleDateString(t("loc"),{day:"numeric",month:"long",year:"numeric"})}
+function dtBox(s){var x=new Date(s+"T00:00");if(isNaN(x))return"";return '<div class="dt">'+x.getDate()+'<small>'+x.toLocaleDateString(t("loc"),{month:"short"})+'</small></div>'}
+var TABS=[["beranda","🏠"],["pengumuman","📢"],["jadwal","🗓️"],["agenda","📌"],["info","📰"],["galeri","🖼️"],["kontak","📞"]];
+var FORM={
+pengumuman:[["judul","l_judul"],["judul_en","l_judul_en"],["kategori","l_kategori","select",["Umum","Akademik","Lomba","Penting"]],["tanggal","l_tanggal","date"],["isi","l_isi","textarea"],["isi_en","l_isi_en","textarea"]],
+jadwal:[["judul","l_kegiatan"],["judul_en","l_judul_en"],["tanggal","l_tanggal","date"],["waktu","l_waktu","time"],["tempat","l_tempat"]],
+agenda:[["judul","l_agenda"],["judul_en","l_judul_en"],["tanggal","l_tanggal","date"],["isi","l_ket","textarea"],["isi_en","l_isi_en","textarea"]],
+info:[["judul","l_judul"],["judul_en","l_judul_en"],["tanggal","l_tanggal","date"],["isi","l_isiinfo","textarea"],["isi_en","l_isi_en","textarea"]],
+galeri:[["judul","l_gjudul"],["judul_en","l_judul_en"],["emoji","l_emoji"],["img","l_img"]]};
+function nav(){document.getElementById("nav").innerHTML=TABS.map(function(x){return '<button class="'+(x[0]==tab?"on":"")+'" data-t="'+x[0]+'">'+x[1]+" "+t(x[0])+"</button>"}).join("")}
+function sorted(a){return a.slice().sort(function(x,y){return(y.tanggal||"")>(x.tanggal||"")?1:-1})}
+function adm(k,id){return admin?'<button class="del" data-del="'+k+'" data-id="'+id+'">'+t("del")+'</button>':""}
+function item(k,x){
+if(k=="pengumuman")return '<div class="card"><span class="tag">'+esc(cat(x.kategori))+'</span><span class="meta">'+fd(x.tanggal)+'</span><h3>'+esc(L(x,"judul"))+'</h3><p>'+esc(L(x,"isi"))+'</p>'+adm(k,x.id)+'</div>';
+if(k=="jadwal")return '<div class="card row">'+dtBox(x.tanggal)+'<div><h3>'+esc(L(x,"judul"))+'</h3><div class="meta">⏰ '+esc(x.waktu)+' · 📍 '+esc(L(x,"tempat"))+'</div>'+adm(k,x.id)+'</div></div>';
+if(k=="agenda")return '<div class="card row">'+dtBox(x.tanggal)+'<div><h3>'+esc(L(x,"judul"))+'</h3><p>'+esc(L(x,"isi"))+'</p><div class="meta">'+fd(x.tanggal)+'</div>'+adm(k,x.id)+'</div></div>';
+return '<div class="card"><span class="meta">'+fd(x.tanggal)+'</span><h3>'+esc(L(x,"judul"))+'</h3><p>'+esc(L(x,"isi"))+'</p>'+adm(k,x.id)+'</div>'}
+function formHtml(k){
+if(!admin||!FORM[k])return"";
+return '<div class="card"><h3>'+t("add")+'</h3>'+FORM[k].map(function(f){var id='f_'+f[0],ty=f[2];
+var inp=ty=="textarea"?'<textarea id="'+id+'" rows="3"></textarea>':ty=="select"?'<select id="'+id+'">'+f[3].map(function(o){return'<option value="'+o+'">'+cat(o)+"</option>"}).join("")+'</select>':'<input id="'+id+'" type="'+(ty||"text")+'"'+(ty=="date"?' value="'+today+'"':"")+'>';
+return '<label class="meta">'+t(f[1])+'</label>'+inp}).join("")+'<button class="btn" data-add="'+k+'">'+t("save")+'</button></div>'}
+function list(k,arr,asc){
+var a=asc?arr.slice().sort(function(x,y){return(x.tanggal||"")>(y.tanggal||"")?1:-1}):sorted(arr);
+return a.length?a.map(function(x){return item(k,x)}).join(""):'<div class="empty">'+t("empty")+'</div>'}
+function render(){
+nav();var h="",A=document.getElementById("app");
+document.documentElement.lang=LANG;
+document.getElementById("sub").textContent=t("sub");
+document.getElementById("foot").textContent=t("foot");
+document.getElementById("langBtn").textContent=t("langBtn");
+document.getElementById("admBtn").textContent=admin?t("out"):t("adm");
+if(tab=="beranda"){
+var up=DB.agenda.concat(DB.jadwal).filter(function(x){return x.tanggal>=today}).sort(function(a,b){return a.tanggal>b.tanggal?1:-1})[0];
+h='<div class="hero"><h2>'+t("welcome")+'</h2><p>'+t("welcomeP")+'</p></div>'
++(up?'<div class="card row">'+dtBox(up.tanggal)+'<div><span class="tag">'+t("near")+'</span><h3>'+esc(L(up,"judul"))+'</h3><div class="meta">'+fd(up.tanggal)+'</div></div></div>':"")
++'<h2>'+t("menu")+'</h2><div class="grid">'+TABS.slice(1).map(function(x){return '<button data-t="'+x[0]+'"><span>'+x[1]+'</span>'+t(x[0])+'</button>'}).join("")+'</div>'
++'<h2>'+t("latest")+'</h2>'+sorted(DB.pengumuman).slice(0,3).map(function(x){return item("pengumuman",x)}).join("")}
+else if(tab=="pengumuman"){
+var f=sorted(DB.pengumuman).filter(function(x){return(L(x,"judul")+L(x,"isi")+cat(x.kategori)).toLowerCase().indexOf(q.toLowerCase())>-1});
+h='<input id="q" placeholder="'+esc(t("search"))+'" value="'+esc(q)+'">'+formHtml(tab)+(f.length?f.map(function(x){return item("pengumuman",x)}).join(""):'<div class="empty">'+t("nonews")+'</div>')}
+else if(tab=="jadwal")h=formHtml(tab)+list("jadwal",DB.jadwal,true);
+else if(tab=="agenda")h=formHtml(tab)+list("agenda",DB.agenda,true);
+else if(tab=="info")h=formHtml(tab)+list("info",DB.info);
+else if(tab=="galeri"){
+var G=DB.galeri,cur=G.filter(function(x){return String(x.id)===String(gsel)})[0]||G[0];
+h=formHtml(tab);
+if(cur){
+h+='<div class="gsub">'+G.map(function(x){return '<button data-g="'+x.id+'" class="'+(x.id==cur.id?"on":"")+'">'+esc(x.emoji||"📷")+' '+esc(L(x,"judul"))+'</button>'}).join("")+'</div>'
++'<div class="card gview">'+(cur.img?'<img class="gimg" src="'+esc(cur.img)+'" alt="'+esc(L(cur,"judul"))+'" data-em="'+esc(cur.emoji||"📷")+'">':'<div class="em">'+esc(cur.emoji||"📷")+'</div>')+'<h3>'+esc(L(cur,"judul"))+'</h3>'+adm("galeri",cur.id)+'</div>'}
+else h+='<div class="empty">'+t("empty")+'</div>'}
+else if(tab=="kontak"){var c=DB.kontak;h='<div class="card"><h3>'+esc(c.nama)+'</h3><p>📍 '+esc(L(c,"alamat"))+'</p><p>📞 <a href="tel:'+esc(c.telp.replace(/[^0-9+]/g,""))+'">'+esc(c.telp)+'</a></p><p>✉️ <a href="mailto:'+esc(c.email)+'">'+esc(c.email)+'</a></p><p>🕒 '+esc(L(c,"jam"))+'</p></div>'}
+if(admin)h='<div class="card meta">'+t("admOn")+' <button class="del" id="reset">'+t("reset")+'</button></div>'+h;
+A.innerHTML=h;
+var qi=document.getElementById("q");if(qi)qi.oninput=function(){q=qi.value;var p=qi.selectionStart;render();var n=document.getElementById("q");n.focus();n.setSelectionRange(p,p)}}
+document.addEventListener("click",function(e){
+var b=e.target.closest("button");if(!b)return;
+if(b.dataset.g){gsel=b.dataset.g;render()}
+else if(b.dataset.t){tab=b.dataset.t;render();window.scrollTo(0,0)}
+else if(b.dataset.add){var k=b.dataset.add,o={id:Date.now()},ok=true;
+FORM[k].forEach(function(f){var v=document.getElementById("f_"+f[0]).value.trim();o[f[0]]=v;if(f[0]=="judul"&&!v)ok=false});
+if(!ok){alert(t("req"));return}DB[k].push(o);save();render()}
+else if(b.dataset.del){var k2=b.dataset.del;DB[k2]=DB[k2].filter(function(x){return String(x.id)!==b.dataset.id});save();render()}
+else if(b.id=="reset"){DB=JSON.parse(JSON.stringify(SEED));save();render()}
+else if(b.id=="langBtn"){LANG=LANG=="id"?"en":"id";try{localStorage.setItem("digiboard-lang",LANG)}catch(e){}var pw=document.getElementById("pin");if(pw)pw.remove();render()}
+else if(b.id=="admBtn"){
+if(admin){admin=false;render();return}
+var p=document.getElementById("pin");if(p){p.remove();return}
+var w=document.createElement("div");w.id="pin";w.className="card";w.style.cssText="position:fixed;right:12px;top:70px;z-index:9;width:240px";
+w.innerHTML='<label class="meta">'+t("pin")+'</label><input id="pv" type="password" inputmode="numeric"><button class="btn" id="pgo">'+t("go")+'</button>';
+document.body.appendChild(w)}
+else if(b.id=="pgo"){if(document.getElementById("pv").value=="1234"){admin=true;document.getElementById("pin").remove();render()}else alert(t("bad"))}
+});
+document.addEventListener("error",function(e){var i=e.target;if(i&&i.classList&&i.classList.contains("gimg")){var d=document.createElement("div");d.className="em";d.textContent=i.dataset.em;i.replaceWith(d)}},true);
+render();
+</script>
+</body>
+</html>
